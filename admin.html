@@ -135,6 +135,23 @@
         <option value="Sin cabello">Sin cabello</option>
       </select>
 
+      <label for="realOjos">Color de ojos</label>
+      <select id="realOjos">
+        <option value="">Selecciona...</option>
+        <option value="Ojos claros">Ojos claros</option>
+        <option value="Ojos verdes">Ojos verdes</option>
+        <option value="Ojos oscuros">Ojos oscuros</option>
+      </select>
+
+      <label for="realPeso">Peso de nacimiento</label>
+      <select id="realPeso">
+        <option value="">Selecciona...</option>
+        <option value="2500 G - 3000 G">2500 G - 3000 G</option>
+        <option value="3001 G - 3500 G">3001 G - 3500 G</option>
+        <option value="3501 G - 4000 G">3501 G - 4000 G</option>
+        <option value="4001 G - 4500 G">4001 G - 4500 G</option>
+      </select>
+
       <label for="realHora">Hora de nacimiento</label>
       <select id="realHora">
         <option value="">Selecciona...</option>
@@ -144,8 +161,8 @@
         <option value="06:00 p. m. - 11:59 p. m.">🌙 06:00 p.m. – 11:59 p.m.</option>
       </select>
 
-      <label for="realParto">Tipo de nacimiento</label>
-      <select id="realParto">
+      <label for="realProcedimiento">Procedimiento de nacimiento</label>
+      <select id="realProcedimiento">
         <option value="">Selecciona...</option>
         <option value="Por parto">🌸 Por parto</option>
         <option value="Por cesárea">🩺 Por cesárea</option>
@@ -223,12 +240,14 @@
     const saveMsg = document.getElementById('saveMsg');
     const piel = document.getElementById('realPiel').value;
     const cabello = document.getElementById('realCabello').value;
+    const ojos = document.getElementById('realOjos').value;
+    const peso = document.getElementById('realPeso').value;
     const hora = document.getElementById('realHora').value;
-    const parto = document.getElementById('realParto').value;
+    const procedimiento = document.getElementById('realProcedimiento').value;
     const semana = document.getElementById('realSemana').value;
 
-    if (!piel || !cabello || !hora || !parto || !semana) {
-      saveMsg.textContent = 'Selecciona las 5 categorías.';
+    if (!piel || !cabello || !ojos || !peso || !hora || !procedimiento || !semana) {
+      saveMsg.textContent = 'Selecciona las 7 categorías.';
       saveMsg.className = 'msg error';
       return;
     }
@@ -240,7 +259,7 @@
       const res = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'setAnswer', piel, cabello, hora, parto, semana, password: adminPassword })
+        body: JSON.stringify({ action: 'setAnswer', piel, cabello, ojos, peso, hora, procedimiento, semana, password: adminPassword })
       });
       const result = await res.json();
 
@@ -287,18 +306,20 @@
 
       const maxAciertos = resultados[0].aciertos;
 
-      let html = '<table><thead><tr><th>Usuario</th><th>Piel</th><th>Cabello</th><th>Hora</th><th>Parto</th><th>Semana</th><th>Teléfono</th><th>Aciertos</th></tr></thead><tbody>';
+      let html = '<table><thead><tr><th>Usuario</th><th>Piel</th><th>Cabello</th><th>Ojos</th><th>Peso</th><th>Hora</th><th>Procedimiento</th><th>Semana</th><th>Teléfono</th><th>Aciertos</th></tr></thead><tbody>';
       resultados.forEach(r => {
         const isWinner = r.aciertos === maxAciertos && maxAciertos > 0;
         html += `<tr class="${isWinner ? 'winner' : ''}">
           <td>${escapeHtml(r.usuario)}${isWinner ? '<span class="badge">Ganador</span>' : ''}</td>
           <td>${escapeHtml(r.piel)}</td>
           <td>${escapeHtml(r.cabello)}</td>
+          <td>${escapeHtml(r.ojos || '—')}</td>
+          <td>${escapeHtml(r.peso || '—')}</td>
           <td>${escapeHtml(r.hora)}</td>
-          <td>${escapeHtml(r.parto || '—')}</td>
+          <td>${escapeHtml(r.procedimiento || '—')}</td>
           <td>${escapeHtml(r.semana || '—')}</td>
           <td>${escapeHtml(r.telefono || '—')}</td>
-          <td>${r.aciertos} / 5</td>
+          <td>${r.aciertos} / 7</td>
         </tr>`;
       });
       html += '</tbody></table>';

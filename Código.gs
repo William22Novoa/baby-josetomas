@@ -36,8 +36,8 @@ function doPost(e) {
 
 // ---------- Hojas ----------
 
-const CABECERA_USUARIOS = ['Usuario', 'PasswordHash', 'Piel', 'Cabello', 'Hora', 'Parto', 'Semana', 'Telefono', 'FechaRegistro', 'FechaVoto', 'VotoRegistrado'];
-const NUM_COLUMNAS = 11;
+const CABECERA_USUARIOS = ['Usuario', 'PasswordHash', 'Piel', 'Cabello', 'Ojos', 'Peso', 'Hora', 'Procedimiento', 'Semana', 'Telefono', 'FechaRegistro', 'FechaVoto', 'VotoRegistrado'];
+const NUM_COLUMNAS = 13;
 
 function getUsersSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -51,12 +51,12 @@ function getUsersSheet() {
   const lastCol = sheet.getLastColumn();
   const lastRow = sheet.getLastRow();
   
-  // Si la hoja ya tiene 11 columnas, está bien
+  // Si la hoja ya tiene 13 columnas, está bien
   if (lastCol >= NUM_COLUMNAS) return sheet;
   
-  // --- MIGRACIÓN de formato viejo (10 columnas, sin Telefono) a nuevo (11 columnas) ---
-  // Formato viejo: Usuario(1), PasswordHash(2), Piel(3), Cabello(4), Hora(5), Parto(6), Semana(7), FechaRegistro(8), FechaVoto(9), VotoRegistrado(10)
-  // Formato nuevo: Usuario(1), PasswordHash(2), Piel(3), Cabello(4), Hora(5), Parto(6), Semana(7), Telefono(8), FechaRegistro(9), FechaVoto(10), VotoRegistrado(11)
+  // --- MIGRACIÓN de formato viejo (hasta 11 columnas) a nuevo (13 columnas) ---
+  // Formato actual: Usuario(1), PasswordHash(2), Piel(3), Cabello(4), Hora(5), Procedimiento(6), Semana(7), Telefono(8), FechaRegistro(9), FechaVoto(10), VotoRegistrado(11)
+  // Formato nuevo: Usuario(1), PasswordHash(2), Piel(3), Cabello(4), Ojos(5), Peso(6), Hora(7), Procedimiento(8), Semana(9), Telefono(10), FechaRegistro(11), FechaVoto(12), VotoRegistrado(13)
   
   // Paso 1: Escribir header completo en fila 1
   for (let c = 1; c <= NUM_COLUMNAS; c++) {
@@ -71,16 +71,60 @@ function getUsersSheet() {
       const row = data[r];
       const rowNum = r + 2; // fila real en la hoja
       
-      if (lastCol === 10) {
-        // Formato 10 columnas: mover FechaRegistro de col8→col9, FechaVoto de col9→col10, VotoRegistrado de col10→col11
-        if (row[7]) sheet.getRange(rowNum, 9).setValue(row[7]);  // FechaRegistro
-        if (row[8]) sheet.getRange(rowNum, 10).setValue(row[8]); // FechaVoto
-        if (row[9] !== undefined && row[9] !== '') sheet.getRange(rowNum, 11).setValue(row[9]); // VotoRegistrado
-        // Col 8 (Telefono) queda vacío
+      if (lastCol === 11) {
+        // Formato 11 columnas: insertar Ojos y Peso después de Cabello
+        const migrated = [
+          row[0] || '',
+          row[1] || '',
+          row[2] || '',
+          row[3] || '',
+          '',
+          '',
+          row[4] || '',
+          row[5] || '',
+          row[6] || '',
+          row[7] || '',
+          row[8] || '',
+          row[9] || '',
+          row[10] || ''
+        ];
+        sheet.getRange(rowNum, 1, 1, 13).setValues([migrated]);
+      } else if (lastCol === 10) {
+        // Formato 10 columnas: sin Telefono ni Ojos/Peso
+        const migrated = [
+          row[0] || '',
+          row[1] || '',
+          row[2] || '',
+          row[3] || '',
+          '',
+          '',
+          row[4] || '',
+          row[5] || '',
+          row[6] || '',
+          '',
+          row[7] || '',
+          row[8] || '',
+          row[9] || ''
+        ];
+        sheet.getRange(rowNum, 1, 1, 13).setValues([migrated]);
       } else if (lastCol === 9) {
-        // Formato 9 columnas: FechaRegistro en col8, FechaVoto+VotoRegistrado combinados
-        if (row[7]) sheet.getRange(rowNum, 9).setValue(row[7]); // FechaRegistro
-        if (row[8] !== undefined && row[8] !== '') sheet.getRange(rowNum, 11).setValue(row[8]); // VotoRegistrado
+        // Formato 9 columnas: sin Telefono, sin Ojos/Peso
+        const migrated = [
+          row[0] || '',
+          row[1] || '',
+          row[2] || '',
+          row[3] || '',
+          '',
+          '',
+          row[4] || '',
+          row[5] || '',
+          row[6] || '',
+          '',
+          row[7] || '',
+          '',
+          row[8] || ''
+        ];
+        sheet.getRange(rowNum, 1, 1, 13).setValues([migrated]);
       }
     }
   }
@@ -92,41 +136,59 @@ function getUsersSheet() {
 function getVotoRegistradoColIndex() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(SHEET_USUARIOS);
-  if (!sheet) return 11; // default
+  if (!sheet) return 13; // default
   const header = sheet.getRange(1, 1, 1, NUM_COLUMNAS).getValues()[0];
   for (let i = 0; i < header.length; i++) {
     if (String(header[i]).trim().toLowerCase() === 'votoregistrado') return i + 1;
   }
-  return 11; // fallback
+  return 13; // fallback
 }
 
 // Obtiene el índice (0-based) de VotoRegistrado en un array de fila
 function getVotoRegistradoIdx(row) {
-  for (let i = 0; i < row.length; i++) {
-    // Buscar el valor TRUE en las últimas columnas
-  }
-  // Según el formato: 11 cols = índice 10, 10 cols = índice 9
+  // Formato actual = 13 columnas, VotoRegistrado está en la columna 13 (índice 12)
+  if (row.length >= 13) return 12;
+  // Compatibilidad con formatos anteriores
   if (row.length >= 11) return 10;
+  if (row.length >= 10) return 9;
   return row.length - 1;
 }
 
 function getConfigSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(SHEET_CONFIG);
+  const expectedHeader = ['Piel', 'Cabello', 'Ojos', 'Peso', 'Hora', 'Procedimiento', 'Semana', 'Password'];
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_CONFIG);
-    sheet.appendRow(['Piel', 'Cabello', 'Hora', 'Parto', 'Semana', 'Password']);
+    sheet.appendRow(expectedHeader);
     // 👇 Cambia esta contraseña de administrador antes de compartir el link de admin
-    sheet.appendRow(['', '', '', '', '', 'baby2026']);
+    sheet.appendRow(['', '', '', '', '', '', '', 'baby2026']);
   } else {
-    // Asegurar que la fila 2 exista y tenga contraseña
+    const lastCol = sheet.getLastColumn();
     const lastRow = sheet.getLastRow();
+
+    if (lastCol === 0) {
+      sheet.getRange(1, 1, 1, 8).setValues([expectedHeader]);
+      sheet.appendRow(['', '', '', '', '', '', '', 'baby2026']);
+      return sheet;
+    }
+
+    // Normaliza encabezados y mantiene la contraseña en H2.
+    const currentHeader = sheet.getRange(1, 1, 1, Math.min(lastCol, 8)).getValues()[0];
+    let headerMismatch = currentHeader.length < 8;
+    for (let i = 0; i < expectedHeader.length && !headerMismatch; i++) {
+      if (String(currentHeader[i] || '').trim() !== expectedHeader[i]) headerMismatch = true;
+    }
+    if (headerMismatch) {
+      sheet.getRange(1, 1, 1, 8).setValues([expectedHeader]);
+    }
+
     if (lastRow < 2) {
-      sheet.appendRow(['', '', '', '', '', 'baby2026']);
+      sheet.appendRow(['', '', '', '', '', '', '', 'baby2026']);
     } else {
-      const existingPass = sheet.getRange(2, 6).getValue();
-      if (!existingPass || String(existingPass).trim() === '') {
-        sheet.getRange(2, 6).setValue('baby2026');
+      const passH2 = String(sheet.getRange(2, 8).getValue() || '').trim();
+      if (!passH2) {
+        sheet.getRange(2, 8).setValue('baby2026');
       }
     }
   }
@@ -171,22 +233,24 @@ function loginOrRegister(data) {
     if (existing.row[1] !== hash) {
       return jsonResponse({ error: 'Contraseña incorrecta para ese usuario' });
     }
-    const voto = existing.row[10] === true || existing.row[10] === 'TRUE';
+    const voto = existing.row[12] === true || existing.row[12] === 'TRUE';
     const result = { success: true, isNew: false, voto: voto };
     if (voto) {
       result.respuestas = {
         piel: existing.row[2],
         cabello: existing.row[3],
-        hora: existing.row[4],
-        parto: existing.row[5],
-        semana: existing.row[6]
+        ojos: existing.row[4],
+        peso: existing.row[5],
+        hora: existing.row[6],
+        procedimiento: existing.row[7],
+        semana: existing.row[8]
       };
     }
     return jsonResponse(result);
   }
 
   // Usuario nuevo -> se registra automáticamente (incluye teléfono)
-  sheet.appendRow([usuario, hash, '', '', '', '', '', data.telefono || '', new Date(), '', false]);
+  sheet.appendRow([usuario, hash, '', '', '', '', '', '', '', data.telefono || '', new Date(), '', false]);
   return jsonResponse({ success: true, isNew: true, voto: false });
 }
 
@@ -203,7 +267,7 @@ function submitVote(data) {
   if (existing.row[1] !== hash) {
     return jsonResponse({ error: 'Contraseña incorrecta' });
   }
-  const yaVoto = existing.row[10] === true || existing.row[10] === 'TRUE';
+  const yaVoto = existing.row[12] === true || existing.row[12] === 'TRUE';
   if (yaVoto) {
     return jsonResponse({ error: 'Ya registraste tu predicción anteriormente. No se puede cambiar.' });
   }
@@ -211,32 +275,35 @@ function submitVote(data) {
   const valuesToSave = [
     data.piel || '',
     data.cabello || '',
+    data.ojos || '',
+    data.peso || '',
     data.hora || '',
-    data.parto || '',
+    data.procedimiento || data.parto || '',
     data.semana || ''
   ];
 
-  sheet.getRange(existing.rowIndex, 3, 1, 5).setValues([valuesToSave]);
-  sheet.getRange(existing.rowIndex, 8).setValue(data.telefono || existing.row[7] || '');
-  sheet.getRange(existing.rowIndex, 10).setValue(new Date());
-  sheet.getRange(existing.rowIndex, 11).setValue(true);
+  sheet.getRange(existing.rowIndex, 3, 1, 7).setValues([valuesToSave]);
+  sheet.getRange(existing.rowIndex, 10).setValue(data.telefono || existing.row[9] || '');
+  sheet.getRange(existing.rowIndex, 11).setValue(new Date());
+  sheet.getRange(existing.rowIndex, 12).setValue(new Date());
+  sheet.getRange(existing.rowIndex, 13).setValue(true);
 
   return jsonResponse({ success: true });
 }
 
 function setCorrectAnswer(data) {
   const configSheet = getConfigSheet();
-  const storedPassword = configSheet.getRange(2, 6).getValue();
+  const storedPassword = configSheet.getRange(2, 8).getValue();
   if (String(data.password) !== String(storedPassword)) {
     return jsonResponse({ error: 'Contraseña incorrecta' });
   }
-  configSheet.getRange(2, 1, 1, 5).setValues([[data.piel, data.cabello, data.hora, data.parto, data.semana]]);
+  configSheet.getRange(2, 1, 1, 7).setValues([[data.piel, data.cabello, data.ojos, data.peso, data.hora, data.procedimiento || data.parto || '', data.semana]]);
   return jsonResponse({ success: true });
 }
 
 function verifyAdmin(data) {
   const configSheet = getConfigSheet();
-  const storedPassword = configSheet.getRange(2, 6).getValue();
+  const storedPassword = configSheet.getRange(2, 8).getValue();
   if (String(data.password) !== String(storedPassword)) {
     return jsonResponse({ success: false, error: 'Contraseña de administrador incorrecta' });
   }
@@ -256,21 +323,24 @@ function getResponses() {
       usuario: r[0],
       piel: r[2],
       cabello: r[3],
-      hora: r[4],
-      parto: r[5],
-      semana: r[6],
-      telefono: r.length >= 11 ? (r[7] || '') : '',
-      fechaVoto: r.length >= 11 ? r[9] : (r[7] || '')
+      ojos: r[4],
+      peso: r[5],
+      hora: r[6],
+      procedimiento: r[7],
+      parto: r[7],
+      semana: r[8],
+      telefono: r.length >= 13 ? (r[9] || '') : '',
+      fechaVoto: r.length >= 13 ? r[11] : (r[9] || '')
     }));
   return jsonResponse({ data: rows });
 }
 
 function getWinner() {
   const configSheet = getConfigSheet();
-  const config = configSheet.getRange(2, 1, 1, 5).getValues()[0];
-  const [piel, cabello, hora, parto, semana] = config;
+  const config = configSheet.getRange(2, 1, 1, 7).getValues()[0];
+  const [piel, cabello, ojos, peso, hora, procedimiento, semana] = config;
 
-  if (!piel || !cabello || !hora || !parto || !semana) {
+  if (!piel || !cabello || !ojos || !peso || !hora || !procedimiento || !semana) {
     return jsonResponse({ configured: false });
   }
 
@@ -284,28 +354,31 @@ function getWinner() {
       return r[idx] === true || String(r[idx]).toUpperCase() === 'TRUE';
     })
     .map(r => {
-      const votoIdx = getVotoRegistradoIdx(r);
       const usuario = r[0];
       const pPiel = r[2];
       const pCabello = r[3];
-      const pHora = r[4];
-      const pParto = r[5];
-      const pSemana = r[6];
-      const pTelefono = r.length >= 11 ? (r[7] || '') : '';
+      const pOjos = r[4];
+      const pPeso = r[5];
+      const pHora = r[6];
+      const pProcedimiento = r[7];
+      const pSemana = r[8];
+      const pTelefono = r.length >= 13 ? (r[9] || '') : '';
       let aciertos = 0;
       if (pPiel === piel) aciertos++;
       if (pCabello === cabello) aciertos++;
+      if (pOjos === ojos) aciertos++;
+      if (pPeso === peso) aciertos++;
       if (pHora === hora) aciertos++;
-      if (pParto === parto) aciertos++;
+      if (pProcedimiento === procedimiento) aciertos++;
       if (pSemana === semana) aciertos++;
-      return { usuario, piel: pPiel, cabello: pCabello, hora: pHora, parto: pParto, semana: pSemana, telefono: pTelefono, aciertos };
+      return { usuario, piel: pPiel, cabello: pCabello, ojos: pOjos, peso: pPeso, hora: pHora, procedimiento: pProcedimiento, parto: pProcedimiento, semana: pSemana, telefono: pTelefono, aciertos };
     });
 
   resultados.sort((a, b) => b.aciertos - a.aciertos);
 
   return jsonResponse({
     configured: true,
-    respuestaCorrecta: { piel, cabello, hora, parto, semana },
+    respuestaCorrecta: { piel, cabello, ojos, peso, hora, procedimiento, parto: procedimiento, semana },
     resultados
   });
 }

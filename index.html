@@ -176,6 +176,8 @@
   .cardD .num { background: #D98BC7; }
   .cardE .num { background: #E7A534; }
   .cardF .num { background: #7F6ED0; }
+  .cardG .num { background: #C97DA5; }
+  .cardH .num { background: #D56E5B; }
 
   .options {
     display: grid;
@@ -404,9 +406,60 @@
       </div>
     </div>
 
+    <div class="card cardG">
+      <div class="card-decor">👁️✨👁️</div>
+      <div class="card-head"><div class="num">3</div><h2>Color de ojos</h2></div>
+      <div class="options">
+        <div class="opt">
+          <input type="radio" name="ojos" value="Ojos claros" id="ojos1" required>
+          <label for="ojos1">
+            <img class="option-img" src="images/Ojos claros.jpg" alt="Ojos claros">
+            Ojos claros
+          </label>
+        </div>
+        <div class="opt">
+          <input type="radio" name="ojos" value="Ojos verdes" id="ojos2">
+          <label for="ojos2">
+            <img class="option-img" src="images/ojos verdes.jpg" alt="Ojos verdes">
+            Ojos verdes
+          </label>
+        </div>
+        <div class="opt">
+          <input type="radio" name="ojos" value="Ojos oscuros" id="ojos3">
+          <label for="ojos3">
+            <img class="option-img" src="images/Ojos oscuros.jpg" alt="Ojos oscuros">
+            Ojos oscuros
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card cardH">
+      <div class="card-decor">⚖️👶📏</div>
+      <div class="card-head"><div class="num">4</div><h2>Peso de nacimiento</h2></div>
+      <div class="options opts-4">
+        <div class="opt">
+          <input type="radio" name="peso" value="2500 G - 3000 G" id="peso1" required>
+          <label for="peso1">2500 G - 3000 G</label>
+        </div>
+        <div class="opt">
+          <input type="radio" name="peso" value="3001 G - 3500 G" id="peso2">
+          <label for="peso2">3001 G - 3500 G</label>
+        </div>
+        <div class="opt">
+          <input type="radio" name="peso" value="3501 G - 4000 G" id="peso3">
+          <label for="peso3">3501 G - 4000 G</label>
+        </div>
+        <div class="opt">
+          <input type="radio" name="peso" value="4001 G - 4500 G" id="peso4">
+          <label for="peso4">4001 G - 4500 G</label>
+        </div>
+      </div>
+    </div>
+
     <div class="card cardC">
-      <div class="card-decor">�🌙✨</div>
-      <div class="card-head"><div class="num">3</div><h2>Hora de nacimiento</h2></div>
+      <div class="card-decor">🌙✨</div>
+      <div class="card-head"><div class="num">5</div><h2>Hora de nacimiento</h2></div>
       <div class="options opts-4">
         <div class="opt">
           <input type="radio" name="hora" value="00:00 a. m. - 05:59 a. m." id="hora1" required>
@@ -429,22 +482,22 @@
 
     <div class="card cardD">
       <div class="card-decor">🍼💖🎀</div>
-      <div class="card-head"><div class="num">4</div><h2>Método de nacimiento</h2></div>
+      <div class="card-head"><div class="num">6</div><h2>Procedimiento de nacimiento</h2></div>
       <div class="options">
         <div class="opt">
-          <input type="radio" name="parto" value="Por parto" id="parto1" required>
-          <label for="parto1">🌸 Parto</label>
+          <input type="radio" name="procedimiento" value="Por parto" id="proc1" required>
+          <label for="proc1">🌸 Por parto</label>
         </div>
         <div class="opt">
-          <input type="radio" name="parto" value="Por cesárea" id="parto2">
-          <label for="parto2">🩺 Cesárea</label>
+          <input type="radio" name="procedimiento" value="Por cesárea" id="proc2">
+          <label for="proc2">🩺 Por cesárea</label>
         </div>
       </div>
     </div>
 
     <div class="card cardE">
       <div class="card-decor">📅✨🎈</div>
-      <div class="card-head"><div class="num">5</div><h2>Semana de nacimiento</h2></div>
+      <div class="card-head"><div class="num">7</div><h2>Semana de nacimiento</h2></div>
       <div class="options">
         <div class="opt">
           <input type="radio" name="semana" value="Semana 35" id="sem35" required>
@@ -571,8 +624,10 @@
         document.getElementById('recapBox').innerHTML = `
           <div>👶 Color de piel: <strong>${escapeHtml(r.piel)}</strong></div>
           <div>💇 Estilo de cabello: <strong>${escapeHtml(r.cabello)}</strong></div>
+          <div>👁️ Color de ojos: <strong>${escapeHtml(r.ojos || 'Sin registro')}</strong></div>
+          <div>⚖️ Peso de nacimiento: <strong>${escapeHtml(r.peso || 'Sin registro')}</strong></div>
           <div>🕐 Hora de nacimiento: <strong>${escapeHtml(r.hora)}</strong></div>
-          <div>🍼 Tipo de nacimiento: <strong>${escapeHtml(r.parto || 'Sin registro')}</strong></div>
+          <div>🍼 Procedimiento de nacimiento: <strong>${escapeHtml(r.procedimiento || 'Sin registro')}</strong></div>
           <div>📅 Semana de nacimiento: <strong>${escapeHtml(r.semana || 'Sin registro')}</strong></div>
         `;
       } else {
@@ -593,7 +648,7 @@
     voteMsg.textContent = '';
     voteMsg.className = 'msg';
 
-    if (!gameForm.piel.value || !gameForm.cabello.value || !gameForm.hora.value || !gameForm.parto.value || !gameForm.semana.value) {
+    if (!gameForm.piel.value || !gameForm.cabello.value || !gameForm.ojos.value || !gameForm.peso.value || !gameForm.hora.value || !gameForm.procedimiento.value || !gameForm.semana.value) {
       voteMsg.textContent = 'Completa todas las categorías para enviar tu predicción.';
       voteMsg.className = 'msg error';
       return;
@@ -606,8 +661,10 @@
       telefono: document.getElementById('telefono').value.trim(),
       piel: gameForm.piel.value,
       cabello: gameForm.cabello.value,
+      ojos: gameForm.ojos.value,
+      peso: gameForm.peso.value,
       hora: gameForm.hora.value,
-      parto: gameForm.parto.value,
+      procedimiento: gameForm.procedimiento.value,
       semana: gameForm.semana.value
     };
 
@@ -666,7 +723,7 @@
         const isWinner = r.aciertos === maxAciertos && maxAciertos > 0;
         html += `<tr class="${isWinner ? 'winner' : ''}">
           <td>${escapeHtml(r.usuario)}${isWinner ? '<span class="badge">Ganador</span>' : ''}</td>
-          <td>${r.aciertos} / 5</td>
+          <td>${r.aciertos} / 7</td>
         </tr>`;
       });
       html += '</tbody></table>';

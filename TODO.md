@@ -19,7 +19,7 @@
 - [x] Agregar selector "Tipo de parto" (Parto/Cesárea)
 - [x] Agregar selector "Semana de nacimiento" (Semanas 35-40)
 - [x] Corregir opciones de "Hora" para que coincidan con index.html (4 rangos)
-- [x] Enviar las 5 categorías completas en `setAnswer`
+- [x] Enviar las 7 categorías completas en `setAnswer`
 - [x] Actualizar tabla para mostrar Parto, Semana y Teléfono
 - [x] Cambiar métrica de "/ 3" a "/ 5"
 - [x] Usar `verifyAdmin` para login seguro
